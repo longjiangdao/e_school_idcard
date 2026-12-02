@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#2DCEFC">
+<title>电子校牌</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#F2F5F8;color:#333;font-size:15px;
+  display:flex;flex-direction:column;
+}
+
+.topbar{
+  position:relative;
+  width:100%;
+  height:60px;
+  background:#2DCEFC;
+  color:#fff;
+  box-shadow:0 2px 8px rgba(45,206,252,.2);
+  flex-shrink:0;
+}
+
+.back-icon{
+  position:absolute;left:16px;top:0;
+  height:60px;display:flex;align-items:center;
+  font-size:26px;font-weight:300;cursor:pointer;line-height:1;
+}
+
+.topbar-title{
+  position:absolute;left:50%;top:0;
+  height:60px;line-height:60px;
+  transform:translateX(-50%);
+  font-size:17px;font-weight:500;white-space:nowrap;
+}
+
+.capsule{
+  position:absolute;right:16px;top:14px;
+  width:87px;height:32px;border-radius:16px;
+  border:1px solid rgba(255,255,255,0.4);
+  background:rgba(0,0,0,0.08);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;
+}
+
+.capsule-dots{width:4px;height:4px;border-radius:50%;background:#fff;position:relative;}
+.capsule-dots::before,.capsule-dots::after{content:'';position:absolute;top:0;width:4px;height:4px;border-radius:50%;background:#fff;}
+.capsule-dots::before{left:-6px;}
+.capsule-dots::after{left:-12px;}
+
+.capsule-circle{width:16px;height:16px;border-radius:50%;border:1.5px solid #fff;display:flex;align-items:center;justify-content:center;}
+.capsule-circle::after{content:'';width:6px;height:6px;border-radius:50%;background:#fff;}
+
+.main-content{flex:1;padding:16px;display:flex;flex-direction:column;align-items:center;overflow-y:auto;}
+
+.card{
+  width:100%;background:#fff;border-radius:12px;
+  padding:20px 16px;box-shadow:0 2px 10px rgba(0,0,0,0.03);
+  display:flex;flex-direction:column;align-items:center;
+}
+
+.time-box{
+  border:1px solid #2DCEFC;color:#2DCEFC;
+  padding:8px 16px;border-radius:6px;
+  font-size:16px;font-weight:500;letter-spacing:0.5px;margin-bottom:20px;
+}
+
+.photo-box{
+  width:120px;height:160px;background:#3B82F6;
+  margin-bottom:24px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;cursor:pointer;
+}
+.photo-box:active{opacity:0.85;}
+.photo-box img{width:100%;height:100%;object-fit:cover;display:block;}
+.photo-placeholder{color:#fff;font-size:13px;text-align:center;line-height:1.4;pointer-events:none;}
+
+.info-list{width:100%;max-width:280px;margin-bottom:20px;}
+.info-item{display:flex;align-items:center;margin-bottom:14px;font-size:16px;}
+.info-label{color:#666;width:50px;text-align:right;margin-right:16px;flex-shrink:0;}
+.info-value{color:#000;font-weight:500;}
+.editable{cursor:pointer;border-bottom:1px dashed transparent;transition:border-color .15s;}
+.editable:active{border-bottom-color:#2DCEFC;color:#2DCEFC;}
+.tag{display:inline-block;background:#F59E0B;color:#fff;font-size:11px;padding:2px 6px;border-radius:4px;margin-left:8px;font-weight:normal;}
+
+.qr-box{margin-bottom:24px;padding:4px;background:#fff;}
+.qr-box canvas,.qr-box img{display:block;}
+
+.back-btn{
+  width:100px;height:36px;
+  background:#fff;border:1px solid #D1D5DB;
+  border-radius:6px;color:#333;font-size:15px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;outline:none;
+}
+.back-btn:active{background:#F3F4F6;}
+
+.tips{font-size:12px;color:#9CA3AF;margin-top:14px;text-align:center;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="back-icon" onclick="alert('返回上一页')">‹</div>
+  <div class="topbar-title">电子校牌</div>
+  <div class="capsule">
+    <div class="capsule-dots"></div>
+    <div class="capsule-circle"></div>
+  </div>
+</header>
+
+<main class="main-content">
+  <div class="card">
+    <div class="time-box" id="currentTime">2026-09-13 19:27:28</div>
+
+    <div class="photo-box" id="photoBox">
+      <div class="photo-placeholder" id="photoPlaceholder">点击上传<br>个人照片</div>
+      <img id="photoImg" style="display:none" alt="照片">
+    </div>
+
+    <div class="info-list">
+      <div class="info-item">
+        <div class="info-label">姓名</div>
+        <div class="info-value">
+          <span class="editable" data-key="name">点击输入名字</span>
+          <span class="tag editable" data-key="tag">外宿</span>
+        </div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">学号</div>
+        <div class="info-value editable" data-key="sid">点击输入学号</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">专业</div>
+        <div class="info-value editable" data-key="major">民间传统工艺</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">班级</div>
+        <div class="info-value editable" data-key="className">点击输入班级</div>
+      </div>
+    </div>
+
+    <div class="qr-box" id="qrcode"></div>
+
+    <button class="back-btn" onclick="alert('返回上一页')">返回</button>
+  </div>
+
+</main>
+
+<input type="file" id="photoInput" accept="image/*" style="display:none">
+
+<script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
+
+<script>
+var DEFAULTS = {
+  name: '点击输入名字',
+  tag: '外宿',
+  sid: '点击输入学号',
+  major: '民间传统工艺',
+  className: '点击输入班级',
+  photo: ''
+};
+
+var STORAGE_KEY = 'card_data';
+
+function loadData() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? Object.assign({}, DEFAULTS, JSON.parse(raw)) : Object.assign({}, DEFAULTS);
+  } catch (e) {
+    return Object.assign({}, DEFAULTS);
+  }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {
+    alert('保存失败：可能是图片太大，请换一张小一点的。');
+  }
+}
+
+var data = loadData();
+
+function render() {
+  document.querySelectorAll('.editable').forEach(function(el){
+    var key = el.dataset.key;
+    if (data[key] !== undefined) el.textContent = data[key];
+  });
+
+  var img = document.getElementById('photoImg');
+  var ph = document.getElementById('photoPlaceholder');
+  if (data.photo) {
+    img.src = data.photo;
+    img.style.display = 'block';
+    ph.style.display = 'none';
+  } else {
+    img.style.display = 'none';
+    ph.style.display = 'block';
+  }
+}
+
+function updateTime() {
+  var now = new Date();
+  var pad = function(n){ return String(n).padStart(2, '0'); };
+  document.getElementById('currentTime').innerText =
+    now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate()) + ' ' +
+    pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+}
+updateTime();
+setInterval(updateTime, 1000);
+
+var LABELS = { name:'姓名', tag:'状态', sid:'学号', major:'专业', className:'班级' };
+
+document.querySelectorAll('.editable').forEach(function(el){
+  el.addEventListener('click', function(e){
+    e.stopPropagation();
+    var key = el.dataset.key;
+    var oldVal = data[key] || '';
+    var input = prompt('修改' + (LABELS[key] || ''), oldVal);
+    if (input === null) return;
+    var val = input.trim();
+    if (val === '') return;
+    data[key] = val;
+    saveData();
+    render();
+    if (key === 'sid') generateQR();
+  });
+});
+
+var photoBox  = document.getElementById('photoBox');
+var photoInput = document.getElementById('photoInput');
+
+photoBox.addEventListener('click', function(){ photoInput.click(); });
+
+photoInput.addEventListener('change', function(e){
+  var file = e.target.files && e.target.files[0];
+  if (!file) return;
+  compressImage(file, 400, 0.85).then(function(dataUrl){
+    data.photo = dataUrl;
+    saveData();
+    render();
+    photoInput.value = '';
+  }).catch(function(err){
+    alert('图片处理失败：' + err.message);
+    photoInput.value = '';
+  });
+});
+
+function compressImage(file, maxWidth, quality) {
+  return new Promise(function(resolve, reject){
+    var reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = function(){
+      var img = new Image();
+      img.onerror = reject;
+      img.onload = function(){
+        var w = img.width, h = img.height;
+        if (w > maxWidth) { h = Math.round(h * maxWidth / w); w = maxWidth; }
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function generateQR() {
+  var qrBox = document.getElementById('qrcode');
+  qrBox.innerHTML = '';
+  var sid = data.sid || '0000000000';
+  var ts = Math.floor(Date.now() / 1000);
+  var rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  var text = 'DEMO|' + sid + '|' + ts + '|' + rand;
+
+  if (typeof QRCode !== 'undefined') {
+    new QRCode(qrBox, {
+      text: text,
+      width: 160,
+      height: 160,
+      colorDark: '#000000',
+      colorLight: '#FFFFFF',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  } else {
+    qrBox.innerText = text;
+  }
+}
+generateQR();
+setInterval(generateQR, 30000);
+
+render();
+
+var pressTimer = null;
+photoBox.addEventListener('touchstart', function(){
+  pressTimer = setTimeout(function(){
+    if (data.photo && confirm('要清除当前照片吗？')) {
+      data.photo = '';
+      saveData();
+      render();
+    }
+  }, 700);
+});
+['touchend','touchmove','touchcancel'].forEach(function(ev){
+  photoBox.addEventListener(ev, function(){ clearTimeout(pressTimer); });
+});
+photoBox.addEventListener('contextmenu', function(e){
+  e.preventDefault();
+  if (data.photo && confirm('要清除当前照片吗？')) {
+    data.photo = '';
+    saveData();
+    render();
+  }
+});
+</script>
+
+</body>
+</html>
